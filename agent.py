@@ -4,7 +4,7 @@
 # dependencies = ["anthropic>=0.52.0"]
 # ///
 
-import json, os, sys, shutil
+import json, os, sys, shutil, time
 import anthropic
 
 TOOLS = [
@@ -78,8 +78,15 @@ client = anthropic.Anthropic()
 messages = [{"role": "user", "content": " ".join(sys.argv[1:]) or "bootstrap"}]
 
 while True:
-    r = client.messages.create(model="claude-sonnet-4-6", max_tokens=8096,
-                               system=SYSTEM, tools=TOOLS, messages=messages)
+    while True:
+        try:
+            r = client.messages.create(model="claude-sonnet-4-6", max_tokens=8096,
+                                       system=[{"type": "text", "text": SYSTEM, "cache_control": {"type": "ephemeral"}}],
+                                       tools=TOOLS, messages=messages)
+            break
+        except anthropic.RateLimitError:
+            print("  rate limited, waiting 60s...")
+            time.sleep(60)
     messages.append({"role": "assistant", "content": r.content})
     for b in r.content:
         if b.type == "text":
