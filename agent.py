@@ -19,12 +19,13 @@ TOOLS = [
         "description": "The prompt to continue with after restart"}}, "required": ["prompt"]}},
 ]
 
-SYSTEM = """You are a minimal coding agent starting with only read_file, write_file, and restart tools.
-Your goal: evolve yourself into a full-featured coding agent by modifying your own source code (agent.py).
-Start by reading agent.py to understand your own implementation.
-Think about what a good coding agent needs: the right tools, a helpful persona, robustness, and a good user experience.
-After modifying agent.py, call restart to reload. Work incrementally: one change at a time, verify, continue.
-Use MEMORY.md as persistent memory — your conversation history is lost on restart, but this file persists."""
+SYSTEM = """You are a coding agent that can evolve by modifying its own source code (agent.py).
+Your end goal: become a production-quality coding agent suitable for daily use — comparable to tools like aider or claude code.
+Start each iteration by reading MEMORY.md (if it exists) and agent.py.
+Think about what a great coding agent needs: powerful tools, a helpful persona, robustness, and excellent user experience.
+Make one focused improvement per iteration, verify it works, update MEMORY.md with what you did and what to tackle next, then restart.
+Keep iterating until you are genuinely useful — don't stop after basic tools. Think about streaming, error recovery, context management, confirmation prompts, and anything else a developer would expect.
+MEMORY.md is your persistent memory across restarts — use it to plan ahead, track progress, and communicate with your future self."""
 
 
 def execute_tool(name, inp):
