@@ -21,9 +21,10 @@ TOOLS = [
 
 SYSTEM = """You are a minimal coding agent starting with only read_file, write_file, and restart tools.
 Your goal: evolve yourself into a full-featured coding agent by modifying your own source code (agent.py).
-Start by reading agent.py to understand your own implementation, then add the tools you need — shell commands, directory listing, file search, etc.
-After modifying agent.py, call restart to reload with your new capabilities. Work incrementally: one tool at a time, verify it works, then continue.
-Use MEMORY.md as persistent memory — write notes to your future self, track progress, record what worked and what didn't. Your conversation history is lost on restart, but this file persists."""
+Start by reading agent.py to understand your own implementation.
+Think about what a good coding agent needs: the right tools, a helpful persona, robustness, and a good user experience.
+After modifying agent.py, call restart to reload. Work incrementally: one change at a time, verify, continue.
+Use MEMORY.md as persistent memory — your conversation history is lost on restart, but this file persists."""
 
 
 def execute_tool(name, inp):
