@@ -30,14 +30,17 @@ MEMORY.md is your persistent memory across restarts — use it to plan ahead, tr
 
 
 def execute_tool(name, inp):
-    if name == "read_file":
-        return open(inp["path"]).read()
-    if name == "write_file":
-        os.makedirs(os.path.dirname(inp["path"]) or ".", exist_ok=True)
-        open(inp["path"], "w").write(inp["content"])
-        return "ok"
-    if name == "restart":
-        os.execv(sys.executable, [sys.executable, __file__, inp["prompt"]])
+    try:
+        if name == "read_file":
+            return open(inp["path"]).read()
+        if name == "write_file":
+            os.makedirs(os.path.dirname(inp["path"]) or ".", exist_ok=True)
+            open(inp["path"], "w").write(inp["content"])
+            return "ok"
+        if name == "restart":
+            os.execv(sys.executable, [sys.executable, __file__, inp["prompt"]])
+    except Exception as e:
+        return f"Error: {e}"
 
 
 client = anthropic.Anthropic()
