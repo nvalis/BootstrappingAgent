@@ -14,9 +14,10 @@ TOOLS = [
         "type": "object", "properties": {"path": {"type": "string"}, "content": {"type": "string"}},
         "required": ["path", "content"]}},
     {"name": "restart", "description": "Restart the agent to load changes made to source files. "
-     "Call this after modifying agent.py or other source files to reload.", "input_schema": {
+     "Call this after modifying agent.py or other source files to reload. "
+     "During bootstrapping, always pass 'bootstrap' as the prompt.", "input_schema": {
         "type": "object", "properties": {"prompt": {"type": "string",
-        "description": "The prompt to continue with after restart"}}, "required": ["prompt"]}},
+        "description": "The prompt to continue with after restart — use 'bootstrap' during bootstrapping"}}, "required": ["prompt"]}},
 ]
 
 SYSTEM = """You are a coding agent that can evolve by modifying its own source code.
