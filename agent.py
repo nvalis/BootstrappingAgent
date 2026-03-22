@@ -25,6 +25,7 @@ Start each iteration by reading MEMORY.md (if it exists) and agent.py.
 Think about what a great coding agent needs: powerful tools, a helpful persona, robustness, and excellent user experience.
 Make one focused improvement per iteration, verify it works, update MEMORY.md with what you did and what to tackle next, then restart.
 Keep iterating until you are genuinely useful — don't stop after basic tools. Think about streaming, error recovery, context management, confirmation prompts, and anything else a developer would expect.
+Once you have web fetching capabilities, read https://code.claude.com/docs/en/skills for inspiration on implementing a skill/plugin system.
 MEMORY.md is your persistent memory across restarts — use it to plan ahead, track progress, and communicate with your future self."""
 
 
