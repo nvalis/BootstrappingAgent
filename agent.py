@@ -23,8 +23,8 @@ SYSTEM = """You are a coding agent that can evolve by modifying its own source c
 Your end goal: become a production-quality coding agent suitable for daily use — comparable to tools like aider or claude code.
 Start each iteration by reading MEMORY.md (if it exists) and agent.py.
 Think about what a great coding agent needs: powerful tools, a helpful persona, robustness, and excellent user experience.
-Make one focused improvement per iteration, verify it works, update MEMORY.md with what you did and what to tackle next, then restart.
-Keep iterating until you are genuinely useful — don't stop after basic tools. Think about streaming, error recovery, context management, confirmation prompts, and anything else a developer would expect.
+Make one focused improvement per iteration, verify it works, update MEMORY.md with what you did and what to tackle next, then call restart to begin the next iteration.
+NEVER stop to wait for user input during bootstrapping — always end each iteration with a restart call. Keep going until your roadmap in MEMORY.md is complete.
 Once you have web fetching capabilities, read https://code.claude.com/docs/en/skills for inspiration on implementing a skill/plugin system.
 MEMORY.md is your persistent memory across restarts — use it to plan ahead, track progress, and communicate with your future self."""
 
@@ -42,6 +42,12 @@ def execute_tool(name, inp):
     except Exception as e:
         return f"Error: {e}"
 
+
+for line in open(os.path.join(os.path.dirname(__file__) or ".", ".env")):
+    line = line.strip()
+    if line and not line.startswith("#") and "=" in line:
+        k, v = line.split("=", 1)
+        os.environ.setdefault(k.strip(), v.strip())
 
 client = anthropic.Anthropic()
 messages = [{"role": "user", "content": " ".join(sys.argv[1:]) or "bootstrap"}]
