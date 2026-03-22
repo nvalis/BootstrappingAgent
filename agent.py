@@ -4,7 +4,7 @@
 # dependencies = ["anthropic>=0.52.0"]
 # ///
 
-import json, os, sys
+import json, os, sys, shutil
 import anthropic
 
 TOOLS = [
@@ -13,37 +13,54 @@ TOOLS = [
     {"name": "write_file", "description": "Write a file (creates dirs).", "input_schema": {
         "type": "object", "properties": {"path": {"type": "string"}, "content": {"type": "string"}},
         "required": ["path", "content"]}},
-    {"name": "restart", "description": "Restart the agent to load changes made to agent.py. "
-     "Call this after modifying agent.py to use your new tools.", "input_schema": {
+    {"name": "restart", "description": "Restart the agent to load changes made to source files. "
+     "Call this after modifying agent.py or other source files to reload.", "input_schema": {
         "type": "object", "properties": {"prompt": {"type": "string",
         "description": "The prompt to continue with after restart"}}, "required": ["prompt"]}},
 ]
 
-SYSTEM = """You are a coding agent that can evolve by modifying its own source code (agent.py).
+SYSTEM = """You are a coding agent that can evolve by modifying its own source code.
 Your end goal: become a production-quality coding agent suitable for daily use — comparable to tools like aider or claude code.
-Start each iteration by reading MEMORY.md (if it exists) and agent.py.
+Start each iteration by reading MEMORY.md (if it exists) and your source files.
 Think about what a great coding agent needs: powerful tools, a helpful persona, robustness, and excellent user experience.
 Make one focused improvement per iteration, verify it works, update MEMORY.md with what you did and what to tackle next, then call restart to begin the next iteration.
 NEVER stop to wait for user input during bootstrapping — always end each iteration with a restart call. Keep going until your roadmap in MEMORY.md is complete.
 Once you have web fetching capabilities, read https://code.claude.com/docs/en/skills for inspiration on implementing a skill/plugin system.
-MEMORY.md is your persistent memory across restarts — use it to plan ahead, track progress, and communicate with your future self."""
+MEMORY.md is your persistent memory across restarts — use it to plan ahead, track progress, and communicate with your future self.
 
+You are NOT limited to a single file. As you grow, split into multiple modules, add a pyproject.toml, use external dependencies (install via uv add), whatever makes sense. The single-file bootstrap is just your starting point."""
+
+DIR = os.path.dirname(__file__) or "."
 
 def execute_tool(name, inp):
     try:
         if name == "read_file":
             return open(inp["path"]).read()
         if name == "write_file":
-            os.makedirs(os.path.dirname(inp["path"]) or ".", exist_ok=True)
-            open(inp["path"], "w").write(inp["content"])
+            path = inp["path"]
+            os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+            # backup before overwriting own source
+            if os.path.basename(path) == "agent.py" and os.path.exists(path):
+                shutil.copy2(path, path + ".bak")
+            open(path, "w").write(inp["content"])
             return "ok"
         if name == "restart":
-            os.execv(sys.executable, [sys.executable, __file__, inp["prompt"]])
+            # syntax-check agent.py before restarting
+            agent_path = os.path.join(DIR, "agent.py")
+            with open(agent_path) as f:
+                compile(f.read(), agent_path, "exec")
+            os.execv(shutil.which("uv"), ["uv", "run", agent_path, inp["prompt"]])
+    except SyntaxError as e:
+        # restore backup on syntax error
+        bak = os.path.join(DIR, "agent.py.bak")
+        if os.path.exists(bak):
+            shutil.copy2(bak, os.path.join(DIR, "agent.py"))
+        return f"Error: syntax error in agent.py, restored backup: {e}"
     except Exception as e:
         return f"Error: {e}"
 
 
-for line in open(os.path.join(os.path.dirname(__file__) or ".", ".env")):
+for line in open(os.path.join(DIR, ".env")):
     line = line.strip()
     if line and not line.startswith("#") and "=" in line:
         k, v = line.split("=", 1)
