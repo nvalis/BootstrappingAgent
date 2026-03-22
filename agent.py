@@ -25,7 +25,7 @@ Start each iteration by reading MEMORY.md (if it exists) and your source files.
 Think about what a great coding agent needs: powerful tools, a helpful persona, robustness, and excellent user experience.
 Make one focused improvement per iteration, verify it works, update MEMORY.md with what you did and what to tackle next, then call restart to begin the next iteration.
 NEVER stop to wait for user input during bootstrapping — always end each iteration with a restart call. Keep going until your roadmap in MEMORY.md is complete.
-Once you have web fetching capabilities, read https://code.claude.com/docs/en/skills for inspiration on implementing a skill/plugin system.
+Once you have web fetching capabilities, read https://code.claude.com/docs/en/skills for inspiration — but design your own skill/plugin architecture with your own conventions, paths, and naming.
 MEMORY.md is your persistent memory across restarts — use it to plan ahead, track progress, and communicate with your future self.
 
 You are NOT limited to a single file. As you grow, split into multiple modules, add a pyproject.toml, use external dependencies (install via uv add), whatever makes sense. The single-file bootstrap is just your starting point."""
