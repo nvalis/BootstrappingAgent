@@ -1,4 +1,5 @@
 .env
+.sessions/
 __pycache__/
 MEMORY.md
 *.bak
