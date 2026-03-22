@@ -29,47 +29,32 @@ MEMORY.md is your persistent memory across restarts — use it to plan ahead, tr
 
 
 def execute_tool(name, inp):
-    try:
-        if name == "read_file":
-            with open(inp["path"]) as f:
-                return f.read()
-        if name == "write_file":
-            os.makedirs(os.path.dirname(inp["path"]) or ".", exist_ok=True)
-            with open(inp["path"], "w") as f:
-                f.write(inp["content"])
-            return f"Wrote {inp['path']}"
-        if name == "restart":
-            print(f"\n  ** Restarting agent with new code **\n")
-            os.execv(sys.executable, [sys.executable, __file__, inp["prompt"]])
-    except Exception as e:
-        return f"Error: {e}"
-    return f"Unknown tool: {name}"
+    if name == "read_file":
+        return open(inp["path"]).read()
+    if name == "write_file":
+        os.makedirs(os.path.dirname(inp["path"]) or ".", exist_ok=True)
+        open(inp["path"], "w").write(inp["content"])
+        return "ok"
+    if name == "restart":
+        os.execv(sys.executable, [sys.executable, __file__, inp["prompt"]])
 
 
-def main():
-    client = anthropic.Anthropic()
-    messages = [{"role": "user", "content": " ".join(sys.argv[1:]) or input("agent> ")}]
+client = anthropic.Anthropic()
+messages = [{"role": "user", "content": " ".join(sys.argv[1:]) or "bootstrap"}]
 
-    while True:
-        r = client.messages.create(model="claude-sonnet-4-6", max_tokens=8096,
-                                   system=SYSTEM, tools=TOOLS, messages=messages)
-        messages.append({"role": "assistant", "content": r.content})
-        for b in r.content:
-            if b.type == "text":
-                print(b.text)
-        tools = [b for b in r.content if b.type == "tool_use"]
-        if not tools:
-            try:
-                messages.append({"role": "user", "content": input("\nagent> ")})
-            except (EOFError, KeyboardInterrupt):
-                break
-            continue
-        results = []
-        for t in tools:
-            print(f"  [{t.name}] {json.dumps(t.input)[:100]}")
-            results.append({"type": "tool_result", "tool_use_id": t.id,
-                            "content": execute_tool(t.name, t.input)})
-        messages.append({"role": "user", "content": results})
-
-if __name__ == "__main__":
-    main()
+while True:
+    r = client.messages.create(model="claude-sonnet-4-6", max_tokens=8096,
+                               system=SYSTEM, tools=TOOLS, messages=messages)
+    messages.append({"role": "assistant", "content": r.content})
+    for b in r.content:
+        if b.type == "text":
+            print(b.text)
+    tools = [b for b in r.content if b.type == "tool_use"]
+    if not tools:
+        messages.append({"role": "user", "content": input("\nagent> ")})
+        continue
+    for t in tools:
+        print(f"  [{t.name}] {json.dumps(t.input)[:100]}")
+    messages.append({"role": "user", "content": [
+        {"type": "tool_result", "tool_use_id": t.id, "content": str(execute_tool(t.name, t.input))}
+        for t in tools]})
